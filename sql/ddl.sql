@@ -127,6 +127,21 @@ CREATE TABLE MEDICO_ESPECIALIDAD (
 );
 
 
+CREATE TABLE HORARIO_MEDICO (
+    id_medico INTEGER NOT NULL,
+    dia VARCHAR(20) NOT NULL,
+    hora_inicio TIME NOT NULL,
+    hora_fin TIME NOT NULL,
+
+    PRIMARY KEY (id_medico, dia, hora_inicio),
+
+    FOREIGN KEY (id_medico)
+        REFERENCES MEDICO(id_medico),
+
+    CHECK (hora_fin > hora_inicio)
+);
+
+
 CREATE TABLE CITA_MEDICA (
     id_cita INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     fecha_hora_prog TIMESTAMP NOT NULL,
