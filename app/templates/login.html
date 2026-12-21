@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Centro Médico Salud Vital · Acceso</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='login_renaissance.css') }}">
+</head>
+<body>
+  <div class="stage">
+    <!-- Capa 0: Paisaje renacentista botánico -->
+    <div class="bg-layer" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <!-- Capa 1: Retícula geométrica renacentista -->
+    <div class="arch-grid" aria-hidden="true">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        <line x1="510" y1="0" x2="510" y2="900" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
+        <line x1="930" y1="0" x2="930" y2="900" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
+        <line x1="0" y1="450" x2="1440" y2="450" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+        <circle cx="720" cy="450" r="340" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+      </svg>
+    </div>
+
+    <!-- Capa 2: Animal izquierdo en 2.5D -->
+    <div class="subject-layer subject-left" aria-hidden="true">
+      <div class="subject-inner">
+        <img src="{{ url_for('static', filename='img/fox_left.webp') }}" alt="">
+      </div>
+    </div>
+
+    <!-- Capa 3: Animal derecho en 2.5D -->
+    <div class="subject-layer subject-right" aria-hidden="true">
+      <div class="subject-inner">
+        <img src="{{ url_for('static', filename='img/owl_right.webp') }}" alt="">
+      </div>
+    </div>
+
+    <!-- Capa 4: Objeto 3D clínico flotante interactivo -->
+    <div class="prop-3d-layer" aria-hidden="true">
+      <canvas id="emblem-3d"></canvas>
+    </div>
+
+    <!-- Partículas luminosas y grano cinematográfico -->
+    <canvas id="particles-canvas" aria-hidden="true"></canvas>
+    <div class="film-grain" aria-hidden="true"></div>
+
+    <!-- Barra superior editorial -->
+    <header class="top-bar">
+      <div class="top-left">
+        <div class="brand-lockup">
+          <span class="brand-badge">SV</span>
+          <span>Salud Vital <span class="edition-tag">Edición Clínica '26</span></span>
+        </div>
+        <span class="top-meta">PostgreSQL · SQL Nativo</span>
+      </div>
+      <div class="top-right">
+        <span class="top-meta">Universidad del Valle · Tuluá</span>
+        <button type="button" id="focus-login" class="top-pill">Acceso rápido</button>
+      </div>
+    </header>
+
+    <!-- Cuadro editorial central con el inicio de sesión -->
+    <main class="center-wrap">
+      <section class="editorial-frame" aria-label="Inicio de sesión">
+        <h1 class="hero-title">
+          Centro Médico<br>
+          Salud <span class="serif-accent">Vital</span>
+        </h1>
+        <p class="hero-subtitle">
+          Sistema integral de gestión clínica. Selecciona tu perfil o ingresa tus credenciales.
+        </p>
+
+        <ul class="role-index" aria-label="Perfiles disponibles">
+          <li class="role-item" data-user="recepcion">
+            <div class="role-main">
+              <span class="role-name">Recepción</span>
+              <span class="role-desc">Pacientes, citas, turnos y facturación</span>
+            </div>
+            <span class="role-roman">I</span>
+          </li>
+          <li class="role-item" data-user="admin">
+            <div class="role-main">
+              <span class="role-name">Administración</span>
+              <span class="role-desc">Tarifas, convenios, catálogos y médicos</span>
+            </div>
+            <span class="role-roman">II</span>
+          </li>
+          <li class="role-item is-selected" data-user="direccion">
+            <div class="role-main">
+              <span class="role-name">Dirección</span>
+              <span class="role-desc">Reportes operativos e indicadores</span>
+            </div>
+            <span class="role-roman">III</span>
+          </li>
+        </ul>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash-box {{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="post" action="{{ url_for('login') }}" class="login-form">
+          <div class="input-group">
+            <label for="usuario">Usuario</label>
+            <input type="text" id="usuario" name="usuario" value="direccion" placeholder="recepcion, admin o direccion" required>
+          </div>
+          <div class="input-group">
+            <label for="clave">Contraseña</label>
+            <input type="password" id="clave" name="clave" placeholder="Ingresa tu contraseña" required>
+          </div>
+          <button type="submit" class="submit-btn">
+            <span>Ingresar al sistema</span>
+            <span class="arrow">&rarr;</span>
+          </button>
+        </form>
+
+        <p class="credentials-hint">
+          Acceso local: <strong>recepcion</strong> · <strong>admin</strong> · <strong>direccion</strong> (clave: <strong>1234</strong>)
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='login_scene.js') }}"></script>
+</body>
+</html>
