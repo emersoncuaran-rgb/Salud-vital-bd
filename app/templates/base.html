@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Centro Médico Salud Vital{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='views_editorial.css') }}">
+</head>
+<body data-theme="{% block theme %}resumen{% endblock %}">
+  <div class="page-bg" style="background-image: url('{% block bg_image %}{{ url_for('static', filename='img/bg_renaissance.webp') }}{% endblock %}');" aria-hidden="true"></div>
+  <div class="page-scrim" aria-hidden="true"></div>
+  <div class="page-grid-lines" aria-hidden="true"></div>
+  <div class="page-grain" aria-hidden="true"></div>
+  <div class="page-veil" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <a class="brand" href="{{ url_for('inicio_por_rol') }}">
+      <span class="brand-mark">SV</span>
+      <span>Salud <span class="brand-serif">Vital</span></span>
+    </a>
+
+    {% if session.get('rol') %}
+    <nav class="nav-links" aria-label="Navegación principal">
+      {% if session.get('rol') == 'recepcionista' %}
+        <a href="{{ url_for('panel_recepcion') }}" class="{% if request.endpoint == 'panel_recepcion' %}active{% endif %}">
+          <span class="nav-roman">I</span> Panel Recepción
+        </a>
+      {% elif session.get('rol') == 'administrador' %}
+        <a href="{{ url_for('panel_admin') }}" class="{% if request.endpoint == 'panel_admin' %}active{% endif %}">
+          <span class="nav-roman">I</span> Panel Administración
+        </a>
+      {% elif session.get('rol') == 'direccion' %}
+        <a href="{{ url_for('reportes.panel_direccion') }}" class="{% if request.endpoint == 'reportes.panel_direccion' %}active{% endif %}">
+          <span class="nav-roman">I</span> Resumen
+        </a>
+        <a href="{{ url_for('reportes.reporte_servicios') }}" class="{% if request.endpoint == 'reportes.reporte_servicios' %}active{% endif %}">
+          <span class="nav-roman">II</span> Servicios
+        </a>
+        <a href="{{ url_for('reportes.reporte_citas_paciente') }}" class="{% if request.endpoint == 'reportes.reporte_citas_paciente' %}active{% endif %}">
+          <span class="nav-roman">III</span> Citas
+        </a>
+        <a href="{{ url_for('reportes.reporte_ingresos_mensuales') }}" class="{% if request.endpoint == 'reportes.reporte_ingresos_mensuales' %}active{% endif %}">
+          <span class="nav-roman">IV</span> Ingresos
+        </a>
+        <a href="{{ url_for('reportes.reporte_estadisticas') }}" class="{% if request.endpoint == 'reportes.reporte_estadisticas' %}active{% endif %}">
+          <span class="nav-roman">V</span> Estadísticas
+        </a>
+      {% endif %}
+    </nav>
+
+    <div class="nav-user">
+      <span class="role-pill">{{ session.get('nombre_perfil') }}</span>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('logout') }}">Salir</a>
+    </div>
+    {% endif %}
+  </header>
+
+  <main class="{% block main_class %}container{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list reveal" style="max-width:1180px; margin:16px auto 0; padding:0 24px;">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    Centro Médico Salud Vital · Edición Clínica 2026-2 · PostgreSQL + Flask (SQL nativo)
+  </footer>
+
+  <script src="{{ url_for('static', filename='editorial_app.js') }}"></script>
+</body>
+</html>
