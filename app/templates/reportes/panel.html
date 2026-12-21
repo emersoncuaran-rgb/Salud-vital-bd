@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Dirección · Resumen de Reportes{% endblock %}
+{% block theme %}resumen{% endblock %}
+{% block bg_image %}{{ url_for('static', filename='img/bg_renaissance.webp') }}{% endblock %}
+{% block main_class %}full-bleed-main{% endblock %}
+
+{% block content %}
+<div class="v1-stage">
+  <section class="v1-hero reveal">
+    <div class="eyebrow"><span class="eyebrow-num">I</span> Dirección Clínica · Centro Médico Salud Vital</div>
+    <h1 class="v1-title">Panorama <em>Clínico</em></h1>
+    <p class="v1-lead">
+      Indicadores en vivo directamente desde PostgreSQL y acceso editorial a los cuatro reportes operativos de gestión.
+    </p>
+  </section>
+
+  <div>
+    <section class="v1-ticker reveal">
+      <div class="v1-ticker-inner">
+        <div class="v1-stat">
+          <div class="kpi-label">Pacientes registrados</div>
+          <div class="v1-stat-num" data-count="{{ total_pacientes }}">{{ total_pacientes }}</div>
+        </div>
+        <div class="v1-stat">
+          <div class="kpi-label">Citas atendidas</div>
+          <div class="v1-stat-num" style="color:var(--accent);"><span data-count="{{ citas_atendidas }}">{{ citas_atendidas }}</span> / {{ total_citas }}</div>
+        </div>
+        <div class="v1-stat">
+          <div class="kpi-label">Ingresos adicionales</div>
+          <div class="v1-stat-num" data-count="{{ total_servicios }}" data-prefix="$">${{ "{:,.0f}".format(total_servicios) }}</div>
+        </div>
+        <div class="v1-stat">
+          <div class="kpi-label">Tasa de cancelación</div>
+          <div class="v1-stat-num" data-count="{{ tasa_cancelacion }}" data-decimals="1" data-suffix="%">{{ tasa_cancelacion }}%</div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="v1-monolith reveal" aria-label="Índice de reportes">
+      <a class="v1-col" href="{{ url_for('reportes.reporte_servicios') }}">
+        <div>
+          <div class="v1-roman">II</div>
+          <h2>Servicios y Especialidades</h2>
+          <p>Catálogo de especialidades médicas, tarifas de consulta y servicios adicionales filtrables por estado.</p>
+        </div>
+        <span class="v1-go">Explorar &rarr;</span>
+      </a>
+
+      <a class="v1-col" href="{{ url_for('reportes.reporte_citas_paciente') }}">
+        <div>
+          <div class="v1-roman">III</div>
+          <h2>Citas por Paciente</h2>
+          <p>Línea de tiempo cronológica con selector rápido de pacientes, búsqueda y filtro por estado.</p>
+        </div>
+        <span class="v1-go">Consultar &rarr;</span>
+      </a>
+
+      <a class="v1-col" href="{{ url_for('reportes.reporte_ingresos_mensuales') }}">
+        <div>
+          <div class="v1-roman">IV</div>
+          <h2>Ingresos Mensuales</h2>
+          <p>Gráfica de columnas doradas y libro contable consolidado de servicios adicionales por mes y año.</p>
+        </div>
+        <span class="v1-go">Revisar &rarr;</span>
+      </a>
+
+      <a class="v1-col" href="{{ url_for('reportes.reporte_estadisticas') }}">
+        <div>
+          <div class="v1-roman">V</div>
+          <h2>Estadísticas Operativas</h2>
+          <p>Medidor circular de cancelaciones, ocupación por médico según horarios y podio de demanda.</p>
+        </div>
+        <span class="v1-go">Analizar &rarr;</span>
+      </a>
+    </nav>
+  </div>
+</div>
+{% endblock %}

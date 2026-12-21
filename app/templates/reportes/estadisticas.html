@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Estadísticas Operativas · Salud Vital{% endblock %}
+{% block theme %}estadisticas{% endblock %}
+{% block bg_image %}{{ url_for('static', filename='img/bg_estadisticas.webp') }}{% endblock %}
+{% block main_class %}full-bleed-main{% endblock %}
+
+{% block content %}
+<section class="v5-dial-hero reveal">
+  <div class="v5-ring-large">
+    <svg viewBox="0 0 112 112">
+      <circle class="ring-bg" cx="56" cy="56" r="46" />
+      <circle class="ring-fg" cx="56" cy="56" r="46" data-pct="{{ cancelaciones.tasa_cancelacion }}" stroke-dasharray="289" stroke-dashoffset="289" />
+    </svg>
+    <div class="ring-center">
+      <span>{{ cancelaciones.tasa_cancelacion }}%</span>
+      <small style="font-size:0.62rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); font-weight:500;">Cancelación</small>
+    </div>
+  </div>
+
+  <div>
+    <div class="eyebrow"><span class="eyebrow-num">V</span> Analítica Operativa</div>
+    <h1 style="font-size:clamp(1.9rem,3.4vw,2.75rem); font-weight:400; letter-spacing:-0.025em; line-height:1.06;">
+      Ocupación y <em style="font-family:Georgia,serif; font-style:italic; color:var(--accent);">Rendimiento</em>
+    </h1>
+    <p style="color:var(--muted); margin-top:8px; font-size:0.92rem;">
+      <strong>{{ cancelaciones.total_citas }}</strong> citas totales ·
+      <strong style="color:var(--accent);">{{ cancelaciones.atendidas }}</strong> atendidas ·
+      <strong>{{ cancelaciones.programadas }}</strong> programadas ·
+      <strong style="color:var(--accent-2);">{{ cancelaciones.canceladas }}</strong> canceladas.
+    </p>
+  </div>
+
+  <form method="get" action="{{ url_for('reportes.reporte_estadisticas') }}" class="v5-date-form">
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <div class="field" style="min-width:135px;">
+        <label for="fecha_inicio">Desde</label>
+        <input type="date" id="fecha_inicio" name="fecha_inicio" value="{{ fecha_inicio }}" required style="border-radius:0;">
+      </div>
+      <div class="field" style="min-width:135px;">
+        <label for="fecha_fin">Hasta</label>
+        <input type="date" id="fecha_fin" name="fecha_fin" value="{{ fecha_fin }}" required style="border-radius:0;">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary" style="border-radius:0;">Actualizar rango</button>
+  </form>
+</section>
+
+<div class="v5-two-tone">
+  <section class="v5-pane-left reveal">
+    <div class="v5-pane-title">
+      <span>Ocupación por Médico</span>
+      <span class="card-count">{{ ocupacion_medicos|length }} médicos</span>
+    </div>
+    {% for m in ocupacion_medicos %}
+      <div class="v5-doc-track">
+        <div class="v5-doc-top">
+          <div>
+            <strong>{{ m.nombre_medico }}</strong>
+            <small style="color:var(--muted); margin-left:8px;">{{ m.horas_disponibles }} h disp. · {{ m.citas_atendidas }} atendidas</small>
+          </div>
+          <span class="v5-doc-pct">{{ m.pct_ocupacion }}%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" data-width="{{ [m.pct_ocupacion|float, 100]|min }}"></div>
+        </div>
+      </div>
+    {% else %}
+      <p class="empty-state">No hay médicos registrados.</p>
+    {% endfor %}
+  </section>
+
+  <section class="v5-pane-right reveal">
+    <div class="v5-pane-title">
+      <span>Servicios Más Solicitados</span>
+      <span class="card-count">Top {{ servicios_solicitados|length }}</span>
+    </div>
+    {% for s in servicios_solicitados %}
+      <div class="v5-leader-row">
+        <span class="v5-leader-num">{{ "%02d"|format(loop.index) }}</span>
+        <div>
+          <strong>{{ s.servicio }}</strong><br>
+          <small style="color:var(--muted);">${{ "{:,.0f}".format(s.ingresos) }} facturados</small>
+        </div>
+        <span class="badge badge-ok">{{ s.veces_solicitado }}×</span>
+      </div>
+    {% else %}
+      <p class="empty-state">Sin servicios registrados en el rango.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}
