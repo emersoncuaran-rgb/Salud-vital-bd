@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Servicios y Especialidades · Salud Vital{% endblock %}
+{% block theme %}servicios{% endblock %}
+{% block bg_image %}{{ url_for('static', filename='img/bg_servicios.webp') }}{% endblock %}
+{% block main_class %}full-bleed-main{% endblock %}
+
+{% block content %}
+<div class="v2-split">
+  <aside class="v2-art-pane">
+    <div class="v2-art-content reveal">
+      <div class="eyebrow" style="color:#d8f8eb;"><span class="eyebrow-num" style="border-color:#d8f8eb;">II</span> Portafolio Médico</div>
+      <h1 class="v2-art-title">Servicios y<br><em>Especialidades</em></h1>
+      <p style="margin-top:12px; color:rgba(255,255,255,0.82); font-size:0.9rem; max-width:300px;">
+        Catálogo clínico estandarizado con tarifas vigentes y control de disponibilidad.
+      </p>
+    </div>
+
+    <div class="v2-filter-stack reveal">
+      <span class="v2-filter-label">Filtrar catálogo por estado</span>
+      <a class="v2-filter-link {% if estado == 'todos' %}active{% endif %}" href="{{ url_for('reportes.reporte_servicios', estado='todos') }}">
+        <span>Todos los registros</span>
+        <span>&rarr;</span>
+      </a>
+      <a class="v2-filter-link {% if estado == 'activo' %}active{% endif %}" href="{{ url_for('reportes.reporte_servicios', estado='activo') }}">
+        <span>Solo activos</span>
+        <span>&rarr;</span>
+      </a>
+      <a class="v2-filter-link {% if estado == 'inactivo' %}active{% endif %}" href="{{ url_for('reportes.reporte_servicios', estado='inactivo') }}">
+        <span>Solo inactivos</span>
+        <span>&rarr;</span>
+      </a>
+    </div>
+  </aside>
+
+  <section class="v2-paper">
+    <div class="v2-section reveal">
+      <div class="v2-sec-head">
+        <h2>Especialidades Médicas</h2>
+        <span class="v2-sec-count">{{ especialidades|length }} especialidades</span>
+      </div>
+      {% if especialidades %}
+        <div class="v2-tags">
+          {% for e in especialidades %}
+            <span class="v2-tag {% if not e.estado.lower().startswith('activ') %}is-inactive{% endif %}">
+              <span class="dot"></span>
+              <span>{{ e.nombre }}</span>
+            </span>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="color:#5c6b66;">No hay especialidades para el estado seleccionado.</p>
+      {% endif %}
+    </div>
+
+    <div class="v2-section reveal">
+      <div class="v2-sec-head">
+        <h2>Tarifario de Consultas</h2>
+        <span class="v2-sec-count">{{ tipos_consulta|length }} modalidades</span>
+      </div>
+      <div class="v2-menu-list">
+        {% for tc in tipos_consulta %}
+          <div class="v2-menu-row">
+            <span class="v2-menu-name">{{ tc.nombre }}</span>
+            <span class="v2-menu-dots"></span>
+            <span class="v2-menu-price">${{ "{:,.0f}".format(tc.costo_base) }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="v2-section reveal">
+      <div class="v2-sec-head">
+        <h2>Servicios Adicionales</h2>
+        <span class="v2-sec-count">{{ servicios|length }} servicios</span>
+      </div>
+      {% for s in servicios %}
+        <div class="v2-service-row">
+          <span class="v2-service-idx">{{ "%02d"|format(loop.index) }}</span>
+          <strong>{{ s.nombre }}</strong>
+          <span>
+            {% if s.estado.lower().startswith('activ') %}
+              <span class="badge badge-ok">{{ s.estado }}</span>
+            {% else %}
+              <span class="badge badge-muted">{{ s.estado }}</span>
+            {% endif %}
+          </span>
+          <span class="v2-menu-price">${{ "{:,.0f}".format(s.costo_unitario) }}</span>
+        </div>
+      {% else %}
+        <p style="color:#5c6b66;">No hay servicios adicionales para este filtro.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

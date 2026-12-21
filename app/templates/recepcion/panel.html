@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Recepción · Salud Vital{% endblock %}
+{% block theme %}recepcion{% endblock %}
+{% block bg_image %}{{ url_for('static', filename='img/bg_renaissance.webp') }}{% endblock %}
+
+{% block content %}
+<section class="editorial-hero reveal">
+  <div>
+    <div class="eyebrow"><span class="eyebrow-num">I</span> Operación Diaria · Recepción</div>
+    <h1>Panel de <em>Recepción</em></h1>
+    <p>Gestión de pacientes, agenda de citas, turnos sin reserva, servicios adicionales y facturación.</p>
+  </div>
+</section>
+
+<div class="bento-equal">
+  <section class="card reveal">
+    <div class="card-head">
+      <h2>Registrar Paciente</h2>
+      <span class="card-count">HU-05</span>
+    </div>
+    <form method="post" action="{{ url_for('panel_recepcion') }}" class="form-stack">
+      <div class="grid-2">
+        <div class="field">
+          <label for="documento">Documento</label>
+          <input type="text" id="documento" name="documento" required>
+        </div>
+        <div class="field">
+          <label for="categoria">Categoría</label>
+          <select id="categoria" name="categoria" required>
+            <option value="afiliado">Afiliado</option>
+            <option value="particular">Particular</option>
+            <option value="convenio">Convenio empresarial</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="nombres">Nombres</label>
+          <input type="text" id="nombres" name="nombres" required>
+        </div>
+        <div class="field">
+          <label for="apellidos">Apellidos</label>
+          <input type="text" id="apellidos" name="apellidos" required>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="fecha_nac">Fecha de nacimiento</label>
+          <input type="date" id="fecha_nac" name="fecha_nac" required>
+        </div>
+        <div class="field">
+          <label for="telefono">Teléfono</label>
+          <input type="text" id="telefono" name="telefono" required>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="calle">Dirección</label>
+          <input type="text" id="calle" name="calle" required>
+        </div>
+        <div class="field">
+          <label for="ciudad">Ciudad</label>
+          <input type="text" id="ciudad" name="ciudad" required>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Guardar paciente</button>
+    </form>
+  </section>
+
+  <section class="card reveal">
+    <div class="card-head">
+      <h2>Agendar Cita o Turno sin Reserva</h2>
+      <span class="card-count">HU-06 / HU-08</span>
+    </div>
+    <form method="post" action="{{ url_for('panel_recepcion') }}" class="form-stack">
+      <div class="field">
+        <label for="id_paciente">Paciente (documento o ID)</label>
+        <input type="text" id="id_paciente" name="id_paciente" placeholder="Ej. 1111111111" required>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="id_medico">Médico</label>
+          <select id="id_medico" name="id_medico" required>
+            {% for m in medicos|default([]) %}
+              <option value="{{ m.id_medico }}">{{ m.nombres }} {{ m.apellidos }}</option>
+            {% else %}
+              <option value="">Conectar catálogo de médicos</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="id_tipo_consulta">Tipo de consulta</label>
+          <select id="id_tipo_consulta" name="id_tipo_consulta" required>
+            {% for tc in tipos_consulta|default([]) %}
+              <option value="{{ tc.id_tipo_consulta }}">{{ tc.nombre }} (${{ "{:,.0f}".format(tc.costo_base) }})</option>
+            {% else %}
+              <option value="">Conectar tipos de consulta</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="fecha_hora_prog">Fecha y hora</label>
+          <input type="datetime-local" id="fecha_hora_prog" name="fecha_hora_prog" required>
+        </div>
+        <div class="field">
+          <label for="sin_cita_previa">Modalidad</label>
+          <select id="sin_cita_previa" name="sin_cita_previa">
+            <option value="false">Cita programada</option>
+            <option value="true">Atención sin cita previa</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Registrar cita</button>
+    </form>
+  </section>
+</div>
+
+<section class="card reveal">
+  <div class="card-head">
+    <h2>Citas del Día y Facturación</h2>
+    <span class="card-count">{{ citas|default([])|length }} activas</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Fecha / Hora</th>
+          <th>Paciente</th>
+          <th>Médico</th>
+          <th>Tipo</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in citas|default([]) %}
+          <tr>
+            <td>#{{ c.id_cita }}</td>
+            <td>{{ c.fecha_hora_prog }}</td>
+            <td>{{ c.nombre_paciente }}</td>
+            <td>{{ c.nombre_medico }}</td>
+            <td>{{ c.tipo_consulta }}</td>
+            <td><span class="badge badge-info">{{ c.estado }}</span></td>
+            <td>Registrar llegada · Servicios · Facturar</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7" class="empty-state">Vista lista para conectar las consultas y acciones del módulo de Recepción.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
