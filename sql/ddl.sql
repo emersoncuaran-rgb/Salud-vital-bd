@@ -27,7 +27,6 @@ DROP TABLE IF EXISTS TELEFONO_PACIENTE CASCADE;
 DROP TABLE IF EXISTS PACIENTE CASCADE;
 DROP TABLE IF EXISTS CONVENIO CASCADE;
 DROP TABLE IF EXISTS ASEGURADORA CASCADE;
-DROP TABLE IF EXISTS USUARIO CASCADE;
 
 -- ---------------------------------------------------------------------
 -- Catálogos
@@ -257,19 +256,3 @@ CREATE TABLE PAGO (
 );
 
 CREATE INDEX idx_pago_factura ON PAGO (id_factura);
-
--- ---------------------------------------------------------------------
--- Usuarios del sistema (login, HU-23)
--- DECISIÓN PENDIENTE: el MER corregido eliminó USUARIO. HU-23 exige validar
--- credenciales contra la base de datos; si la dejan, documenten esta tabla
--- en la nota de cambios. Si no, borren este bloque y su INSERT.
--- ---------------------------------------------------------------------
-CREATE TABLE USUARIO (
-    id_usuario INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    username VARCHAR(50) NOT NULL UNIQUE,
-    password_hash VARCHAR(100) NOT NULL,
-    rol VARCHAR(20) NOT NULL
-        CHECK (rol IN ('Recepcionista', 'Administrador', 'Direccion')),
-    estado VARCHAR(20) NOT NULL DEFAULT 'Activo'
-        CHECK (estado IN ('Activo', 'Inactivo'))
-);

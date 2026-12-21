@@ -217,10 +217,3 @@ INSERT INTO PAGO (fecha_pago, monto_pagado, metodo_pago, id_factura) VALUES
 ('2026-12-13', 150000, 'Efectivo', 13),
 ('2026-12-14', 125000, 'Transferencia', 14),
 ('2026-12-15', 130000, 'Efectivo', 15);
-
--- Usuarios de prueba (contraseña = 'clave123'). Se verifica con:
---   password_hash = crypt(<clave ingresada>, password_hash)
-INSERT INTO USUARIO (username, password_hash, rol, estado) VALUES
-('recepcion', crypt('clave123', gen_salt('bf')), 'Recepcionista', 'Activo'),
-('admin',     crypt('clave123', gen_salt('bf')), 'Administrador', 'Activo'),
-('direccion', crypt('clave123', gen_salt('bf')), 'Direccion', 'Activo');
