@@ -3,6 +3,12 @@ from flask import Flask, render_template, request, redirect, url_for, session, f
 from dotenv import load_dotenv
 from routes.reportes import reportes_bp
 
+
+from backend.blueprints.catalogos import catalogos_bp
+from backend.blueprints.citas import citas_bp
+from backend.blueprints.facturacion import facturacion_bp
+
+
 load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
 
 app = Flask(__name__)
@@ -16,7 +22,9 @@ CUENTAS_DEMO = {
 }
 
 app.register_blueprint(reportes_bp)
-
+app.register_blueprint(catalogos_bp)
+app.register_blueprint(citas_bp)
+app.register_blueprint(facturacion_bp)
 
 @app.route("/")
 def inicio_por_rol():
