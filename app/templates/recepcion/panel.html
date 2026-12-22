@@ -7,153 +7,378 @@
 {% block content %}
 <section class="editorial-hero reveal">
   <div>
-    <div class="eyebrow"><span class="eyebrow-num">I</span> Operación Diaria · Recepción</div>
+    <div class="eyebrow"><span class="eyebrow-num">I</span> Operación Clínica · Recepción</div>
     <h1>Panel de <em>Recepción</em></h1>
-    <p>Gestión de pacientes, agenda de citas, turnos sin reserva, servicios adicionales y facturación.</p>
+    <p>Disponibilidad médica, cálculo de costos, pacientes, agenda de citas, servicios adicionales y pagos en tiempo real.</p>
+  </div>
+  <div class="pill-tabs" id="rec-tabs" role="tablist">
+    <a href="#tab-citas" class="pill-tab active" data-tab="tab-citas">Citas y Turnos</a>
+    <a href="#tab-pacientes" class="pill-tab" data-tab="tab-pacientes">Pacientes</a>
+    <a href="#tab-facturacion" class="pill-tab" data-tab="tab-facturacion">Facturas y Pagos</a>
+    <a href="#tab-consultas" class="pill-tab" data-tab="tab-consultas">Disponibilidad y Costos</a>
   </div>
 </section>
 
-<div class="bento-equal">
-  <section class="card reveal">
-    <div class="card-head">
-      <h2>Registrar Paciente</h2>
-      <span class="card-count">HU-05</span>
-    </div>
-    <form method="post" action="{{ url_for('panel_recepcion') }}" class="form-stack">
-      <div class="grid-2">
-        <div class="field">
-          <label for="documento">Documento</label>
-          <input type="text" id="documento" name="documento" required>
-        </div>
-        <div class="field">
-          <label for="categoria">Categoría</label>
-          <select id="categoria" name="categoria" required>
-            <option value="afiliado">Afiliado</option>
-            <option value="particular">Particular</option>
-            <option value="convenio">Convenio empresarial</option>
-          </select>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label for="nombres">Nombres</label>
-          <input type="text" id="nombres" name="nombres" required>
-        </div>
-        <div class="field">
-          <label for="apellidos">Apellidos</label>
-          <input type="text" id="apellidos" name="apellidos" required>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label for="fecha_nac">Fecha de nacimiento</label>
-          <input type="date" id="fecha_nac" name="fecha_nac" required>
-        </div>
-        <div class="field">
-          <label for="telefono">Teléfono</label>
-          <input type="text" id="telefono" name="telefono" required>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label for="calle">Dirección</label>
-          <input type="text" id="calle" name="calle" required>
-        </div>
-        <div class="field">
-          <label for="ciudad">Ciudad</label>
-          <input type="text" id="ciudad" name="ciudad" required>
-        </div>
-      </div>
-      <button type="submit" class="btn btn-primary">Guardar paciente</button>
-    </form>
-  </section>
+<div id="rec-toast" class="flash-list" style="display:none;"></div>
 
-  <section class="card reveal">
+<!-- TAB 1: CITAS Y TURNOS SIN RESERVA -->
+<div class="rec-panel" id="tab-citas">
+  <div class="bento-split-left">
+    <section class="card reveal">
+      <div class="card-head">
+        <h2>Agendar o Turno sin Cita</h2>
+        <span class="card-count">Validación real</span>
+      </div>
+      <form id="form-cita" class="form-stack">
+        <div class="field">
+          <label for="cita-paciente">Paciente</label>
+          <select id="cita-paciente" required></select>
+        </div>
+        <div class="field">
+          <label for="cita-medico">Médico (activo)</label>
+          <select id="cita-medico" required></select>
+        </div>
+        <div class="field">
+          <label for="cita-tipo">Tipo de consulta</label>
+          <select id="cita-tipo" required>
+            {% for tc in tipos_consulta %}
+              <option value="{{ tc.id_tipo_consulta }}">{{ tc.nombre }} — ${{ "{:,.0f}".format(tc.costo_base) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="cita-fecha">Fecha y hora (dentro del horario médico)</label>
+          <input type="datetime-local" id="cita-fecha" value="2026-12-22T10:00" required>
+        </div>
+        <div class="field">
+          <label for="cita-modalidad">Modalidad</label>
+          <select id="cita-modalidad">
+            <option value="false">Cita programada (inicia Agendada)</option>
+            <option value="true">Sin cita previa (inicia En curso)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Registrar cita</button>
+      </form>
+    </section>
+
+    <section class="card reveal">
+      <div class="card-head">
+        <h2>Agenda de Citas</h2>
+        <span class="card-count" id="citas-count">0 citas</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Fecha / Hora</th>
+              <th>Paciente</th>
+              <th>Médico</th>
+              <th>Tipo</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-citas">
+            <tr><td colspan="7" class="empty-state">Cargando citas...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- TAB 2: PACIENTES Y CODEUDORES -->
+<div class="rec-panel" id="tab-pacientes" style="display:none;">
+  <div class="bento-split-left">
+    <section class="card">
+      <div class="card-head">
+        <h2>Registrar Paciente</h2>
+        <span class="card-count">ISA + Teléfono</span>
+      </div>
+      <form id="form-paciente" class="form-stack">
+        <div class="grid-2">
+          <div class="field">
+            <label for="pac-doc">Documento</label>
+            <input type="text" id="pac-doc" required>
+          </div>
+          <div class="field">
+            <label for="pac-cat">Categoría</label>
+            <select id="pac-cat" required>
+              <option value="afiliado">Afiliado</option>
+              <option value="particular">Particular</option>
+              <option value="convenio">Convenio empresarial</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="pac-nom">Nombres</label>
+            <input type="text" id="pac-nom" required>
+          </div>
+          <div class="field">
+            <label for="pac-ape">Apellidos</label>
+            <input type="text" id="pac-ape" required>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="pac-fnac">Fecha nac.</label>
+            <input type="date" id="pac-fnac" value="2000-01-15" required>
+          </div>
+          <div class="field">
+            <label for="pac-tel">Teléfono</label>
+            <input type="text" id="pac-tel" placeholder="3001234567" required>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="pac-calle">Dirección</label>
+            <input type="text" id="pac-calle" required>
+          </div>
+          <div class="field">
+            <label for="pac-ciudad">Ciudad</label>
+            <input type="text" id="pac-ciudad" value="Tulua" required>
+          </div>
+        </div>
+
+        <!-- Campos dinámicos según subtipo ISA -->
+        <div id="campos-afiliado" class="form-stack">
+          <div class="grid-2">
+            <div class="field">
+              <label for="pac-num-afi">Núm. afiliación</label>
+              <input type="text" id="pac-num-afi" placeholder="AFI-099">
+            </div>
+            <div class="field">
+              <label for="pac-regimen">Régimen</label>
+              <select id="pac-regimen">
+                <option value="Contributivo">Contributivo</option>
+                <option value="Subsidiado">Subsidiado</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pac-aseg">Aseguradora</label>
+            <select id="pac-aseg">
+              {% for a in aseguradoras %}
+                <option value="{{ a.id_aseguradora }}">{{ a.nombre }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div id="campos-convenio" class="form-stack" style="display:none;">
+          <div class="field">
+            <label for="pac-conv">Convenio empresarial</label>
+            <select id="pac-conv">
+              {% for conv in convenios %}
+                <option value="{{ conv.id_convenio }}">{{ conv.empresa }} ({{ conv.pct_descuento }}%)</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="pac-cod-emp">Código empleado</label>
+            <input type="text" id="pac-cod-emp" placeholder="EMP-099">
+          </div>
+        </div>
+
+        <div id="campos-particular" class="field" style="display:none;">
+          <label for="pac-obs">Observaciones</label>
+          <input type="text" id="pac-obs" placeholder="Notas opcionales">
+        </div>
+
+        <div class="field">
+          <label for="pac-codeudor">Codeudor (opcional)</label>
+          <select id="pac-codeudor"></select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Guardar paciente</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Directorio de Pacientes</h2>
+        <span class="card-count" id="pacientes-count">0 pacientes</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Documento</th>
+              <th>Paciente</th>
+              <th>Categoría</th>
+              <th>Teléfono</th>
+              <th>Codeudor</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-pacientes">
+            <tr><td colspan="5" class="empty-state">Cargando pacientes...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- TAB 3: FACTURACION, SERVICIOS ADICIONALES Y PAGOS -->
+<div class="rec-panel" id="tab-facturacion" style="display:none;">
+  <div class="bento-equal">
+    <section class="card">
+      <div class="card-head">
+        <h2>Cargar Servicio Adicional a Factura</h2>
+        <span class="card-count">Tarifa oficial BD</span>
+      </div>
+      <form id="form-serv-factura" class="form-stack">
+        <div class="field">
+          <label for="sf-factura">Factura (pendiente)</label>
+          <select id="sf-factura" required></select>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="sf-servicio">Servicio adicional</label>
+            <select id="sf-servicio" required>
+              {% for s in servicios %}
+                <option value="{{ s.id_servicio }}">{{ s.nombre }} (${{ "{:,.0f}".format(s.costo_unitario) }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="sf-cantidad">Cantidad</label>
+            <input type="number" id="sf-cantidad" value="1" min="1" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Agregar servicio</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Registrar Pago o Abono de Deuda</h2>
+        <span class="card-count">Valida saldo</span>
+      </div>
+      <form id="form-pago" class="form-stack">
+        <div class="field">
+          <label for="pg-factura">Factura pendiente</label>
+          <select id="pg-factura" required></select>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="pg-monto">Monto a pagar ($)</label>
+            <input type="number" id="pg-monto" min="1" step="100" required>
+          </div>
+          <div class="field">
+            <label for="pg-metodo">Método de pago</label>
+            <select id="pg-metodo" required>
+              <option value="Efectivo">Efectivo</option>
+              <option value="Tarjeta">Tarjeta</option>
+              <option value="Transferencia">Transferencia</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Registrar pago</button>
+      </form>
+    </section>
+  </div>
+
+  <section class="card">
     <div class="card-head">
-      <h2>Agendar Cita o Turno sin Reserva</h2>
-      <span class="card-count">HU-06 / HU-08</span>
+      <h2>Facturas y Saldos Pendientes</h2>
+      <span class="card-count" id="facturas-count">0 facturas</span>
     </div>
-    <form method="post" action="{{ url_for('panel_recepcion') }}" class="form-stack">
-      <div class="field">
-        <label for="id_paciente">Paciente (documento o ID)</label>
-        <input type="text" id="id_paciente" name="id_paciente" placeholder="Ej. 1111111111" required>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label for="id_medico">Médico</label>
-          <select id="id_medico" name="id_medico" required>
-            {% for m in medicos|default([]) %}
-              <option value="{{ m.id_medico }}">{{ m.nombres }} {{ m.apellidos }}</option>
-            {% else %}
-              <option value="">Conectar catálogo de médicos</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="field">
-          <label for="id_tipo_consulta">Tipo de consulta</label>
-          <select id="id_tipo_consulta" name="id_tipo_consulta" required>
-            {% for tc in tipos_consulta|default([]) %}
-              <option value="{{ tc.id_tipo_consulta }}">{{ tc.nombre }} (${{ "{:,.0f}".format(tc.costo_base) }})</option>
-            {% else %}
-              <option value="">Conectar tipos de consulta</option>
-            {% endfor %}
-          </select>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label for="fecha_hora_prog">Fecha y hora</label>
-          <input type="datetime-local" id="fecha_hora_prog" name="fecha_hora_prog" required>
-        </div>
-        <div class="field">
-          <label for="sin_cita_previa">Modalidad</label>
-          <select id="sin_cita_previa" name="sin_cita_previa">
-            <option value="false">Cita programada</option>
-            <option value="true">Atención sin cita previa</option>
-          </select>
-        </div>
-      </div>
-      <button type="submit" class="btn btn-primary">Registrar cita</button>
-    </form>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Factura</th>
+            <th>Fecha</th>
+            <th>Paciente</th>
+            <th>Codeudor</th>
+            <th class="num">Consulta - Desc.</th>
+            <th class="num">Servicios</th>
+            <th class="num">Total</th>
+            <th class="num">Pagado</th>
+            <th class="num">Saldo</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-facturas">
+          <tr><td colspan="10" class="empty-state">Cargando facturas...</td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 </div>
 
-<section class="card reveal">
-  <div class="card-head">
-    <h2>Citas del Día y Facturación</h2>
-    <span class="card-count">{{ citas|default([])|length }} activas</span>
+<!-- TAB 4: DISPONIBILIDAD DE MEDICOS Y CALCULADORA DE COSTO -->
+<div class="rec-panel" id="tab-consultas" style="display:none;">
+  <div class="bento-equal">
+    <section class="card">
+      <div class="card-head">
+        <h2>Calcular Costo de Consulta por Paciente</h2>
+        <span class="card-count">Descuento convenio</span>
+      </div>
+      <form id="form-calc" class="form-stack">
+        <div class="grid-2">
+          <div class="field">
+            <label for="calc-doc">Documento del paciente</label>
+            <input type="text" id="calc-doc" placeholder="Ej. 9999999999" required>
+          </div>
+          <div class="field">
+            <label for="calc-tipo">Tipo de consulta</label>
+            <select id="calc-tipo" required>
+              {% for tc in tipos_consulta %}
+                <option value="{{ tc.id_tipo_consulta }}">{{ tc.nombre }} (${{ "{:,.0f}".format(tc.costo_base) }})</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Calcular costo total</button>
+      </form>
+      <div id="calc-resultado" style="margin-top:16px;"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Médicos Disponibles por Especialidad</h2>
+        <span class="card-count">Horarios activos</span>
+      </div>
+      <form id="form-disp" class="form-stack" style="margin-bottom:14px;">
+        <div class="grid-2">
+          <div class="field">
+            <label for="disp-esp">Especialidad</label>
+            <select id="disp-esp">
+              <option value="">Todas las especialidades</option>
+              {% for e in especialidades %}
+                <option value="{{ e.id_especialidad }}">{{ e.nombre }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="disp-fecha">Verificar fecha/hora (opcional)</label>
+            <input type="datetime-local" id="disp-fecha">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-secondary">Consultar disponibilidad</button>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Médico</th>
+              <th>Especialidades</th>
+              <th>Horarios</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-disp">
+            <tr><td colspan="4" class="empty-state">Cargando disponibilidad...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </div>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Fecha / Hora</th>
-          <th>Paciente</th>
-          <th>Médico</th>
-          <th>Tipo</th>
-          <th>Estado</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for c in citas|default([]) %}
-          <tr>
-            <td>#{{ c.id_cita }}</td>
-            <td>{{ c.fecha_hora_prog }}</td>
-            <td>{{ c.nombre_paciente }}</td>
-            <td>{{ c.nombre_medico }}</td>
-            <td>{{ c.tipo_consulta }}</td>
-            <td><span class="badge badge-info">{{ c.estado }}</span></td>
-            <td>Registrar llegada · Servicios · Facturar</td>
-          </tr>
-        {% else %}
-          <tr>
-            <td colspan="7" class="empty-state">Vista lista para conectar las consultas y acciones del módulo de Recepción.</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</section>
+</div>
+
+<script src="{{ url_for('static', filename='recepcion_app.js') }}"></script>
 {% endblock %}

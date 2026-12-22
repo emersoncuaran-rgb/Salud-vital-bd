@@ -9,89 +9,245 @@
   <div>
     <div class="eyebrow"><span class="eyebrow-num">I</span> Configuración · Administración</div>
     <h1>Panel de <em>Administración</em></h1>
-    <p>Tarifas base de consulta, convenios empresariales, catálogos clínicos y gestión de médicos.</p>
+    <p>Tarifas base de consulta, convenios y descuentos, catálogos clínicos y gestión de médicos con supervisión.</p>
+  </div>
+  <div class="pill-tabs" id="adm-tabs" role="tablist">
+    <a href="#adm-tarifas" class="pill-tab active" data-tab="adm-tarifas">Tarifas y Convenios</a>
+    <a href="#adm-catalogos" class="pill-tab" data-tab="adm-catalogos">Catálogos</a>
+    <a href="#adm-medicos" class="pill-tab" data-tab="adm-medicos">Médicos</a>
   </div>
 </section>
 
-<div class="bento-equal">
-  <section class="card reveal">
-    <div class="card-head">
-      <h2>Tarifas por Tipo de Consulta</h2>
-      <span class="card-count">HU-13</span>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Tipo de Consulta</th>
-            <th class="num">Costo Base</th>
-            <th>Acción</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for tc in tipos_consulta|default([]) %}
-            <tr>
-              <td>{{ tc.nombre }}</td>
-              <td class="num">${{ "{:,.0f}".format(tc.costo_base) }}</td>
-              <td>Actualizar tarifa</td>
-            </tr>
-          {% else %}
-            <tr>
-              <td colspan="3" class="empty-state">Vista lista para conectar el CRUD de tipos de consulta.</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </section>
+<div id="adm-toast" class="flash-list" style="display:none;"></div>
 
-  <section class="card reveal">
+<!-- TAB 1: TARIFAS Y CONVENIOS -->
+<div class="adm-panel" id="adm-tarifas">
+  <div class="bento-equal">
+    <section class="card reveal">
+      <div class="card-head">
+        <h2>Tarifas por Tipo de Consulta</h2>
+        <span class="card-count">HU-13</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tipo de Consulta</th>
+              <th class="num">Costo Base ($)</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="adm-tabla-tipos">
+            <tr><td colspan="3" class="empty-state">Cargando tarifas...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card reveal">
+      <div class="card-head">
+        <h2>Convenios Empresariales</h2>
+        <span class="card-count">HU-14</span>
+      </div>
+      <form id="form-convenio" class="filter-bar" style="padding:12px; margin-bottom:14px;">
+        <div class="field grow">
+          <label for="conv-emp">Empresa</label>
+          <input type="text" id="conv-emp" placeholder="Nombre de la empresa" required>
+        </div>
+        <div class="field" style="min-width:110px;">
+          <label for="conv-pct">Descuento %</label>
+          <input type="number" id="conv-pct" min="0" max="100" step="0.5" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Crear</button>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Empresa</th>
+              <th class="num">Descuento</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="adm-tabla-convenios">
+            <tr><td colspan="4" class="empty-state">Cargando convenios...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- TAB 2: CATALOGOS -->
+<div class="adm-panel" id="adm-catalogos" style="display:none;">
+  <div class="bento-equal">
+    <section class="card">
+      <div class="card-head">
+        <h2>Especialidades</h2>
+        <span class="card-count">HU-15</span>
+      </div>
+      <form id="form-esp" class="filter-bar" style="padding:12px; margin-bottom:14px;">
+        <div class="field grow">
+          <label for="esp-nom">Nueva especialidad</label>
+          <input type="text" id="esp-nom" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Agregar</button>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Especialidad</th><th>Estado</th><th>Acción</th></tr></thead>
+          <tbody id="adm-tabla-esp"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Aseguradoras</h2>
+        <span class="card-count">HU-15</span>
+      </div>
+      <form id="form-aseg" class="filter-bar" style="padding:12px; margin-bottom:14px;">
+        <div class="field grow">
+          <label for="aseg-nom">Nombre</label>
+          <input type="text" id="aseg-nom" required>
+        </div>
+        <div class="field" style="min-width:120px;">
+          <label for="aseg-nit">NIT</label>
+          <input type="text" id="aseg-nit" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Agregar</button>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Aseguradora</th><th>NIT</th><th>Estado</th><th>Acción</th></tr></thead>
+          <tbody id="adm-tabla-aseg"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
     <div class="card-head">
-      <h2>Convenios y Descuentos</h2>
-      <span class="card-count">HU-14</span>
+      <h2>Servicios Adicionales</h2>
+      <span class="card-count">HU-17</span>
     </div>
+    <form id="form-serv" class="filter-bar" style="padding:12px; margin-bottom:14px;">
+      <div class="field">
+        <label for="serv-nom">Nombre</label>
+        <input type="text" id="serv-nom" required>
+      </div>
+      <div class="field grow">
+        <label for="serv-desc">Descripción</label>
+        <input type="text" id="serv-desc" required>
+      </div>
+      <div class="field" style="min-width:130px;">
+        <label for="serv-costo">Costo ($)</label>
+        <input type="number" id="serv-costo" min="1" step="500" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Crear servicio</button>
+    </form>
     <div class="table-wrap">
       <table>
-        <thead>
-          <tr>
-            <th>Empresa</th>
-            <th class="num">Descuento (%)</th>
-            <th>Estado</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for conv in convenios|default([]) %}
-            <tr>
-              <td>{{ conv.empresa }}</td>
-              <td class="num">{{ conv.pct_descuento }}%</td>
-              <td><span class="badge badge-ok">{{ conv.estado }}</span></td>
-            </tr>
-          {% else %}
-            <tr>
-              <td colspan="3" class="empty-state">Vista lista para conectar el CRUD de convenios empresariales.</td>
-            </tr>
-          {% endfor %}
-        </tbody>
+        <thead><tr><th>Servicio</th><th>Descripción</th><th class="num">Tarifa</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="adm-tabla-serv"></tbody>
       </table>
     </div>
   </section>
 </div>
 
-<div class="bento-equal">
-  <section class="card reveal">
-    <div class="card-head">
-      <h2>Catálogos Clínicos</h2>
-      <span class="card-count">HU-15 / HU-17</span>
-    </div>
-    <p class="empty-state">Sección lista para enlazar especialidades, aseguradoras y servicios adicionales.</p>
-  </section>
+<!-- TAB 3: MEDICOS Y SUPERVISION -->
+<div class="adm-panel" id="adm-medicos" style="display:none;">
+  <div class="bento-split-left">
+    <section class="card">
+      <div class="card-head">
+        <h2>Registrar Médico</h2>
+        <span class="card-count">HU-16</span>
+      </div>
+      <form id="form-medico" class="form-stack">
+        <div class="grid-2">
+          <div class="field">
+            <label for="med-doc">Documento</label>
+            <input type="text" id="med-doc" required>
+          </div>
+          <div class="field">
+            <label for="med-reg">Reg. profesional</label>
+            <input type="text" id="med-reg" placeholder="RM-011" required>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="med-nom">Nombres</label>
+            <input type="text" id="med-nom" required>
+          </div>
+          <div class="field">
+            <label for="med-ape">Apellidos</label>
+            <input type="text" id="med-ape" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="med-tel">Teléfono</label>
+          <input type="text" id="med-tel" required>
+        </div>
+        <div class="field">
+          <label for="med-esp">Especialidad principal</label>
+          <select id="med-esp" required>
+            {% for e in especialidades %}
+              <option value="{{ e.id_especialidad }}">{{ e.nombre }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="med-sup">Médico supervisor (opcional)</label>
+          <select id="med-sup"></select>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="med-dia">Día horario</label>
+            <select id="med-dia">
+              <option value="Lunes">Lunes</option>
+              <option value="Martes">Martes</option>
+              <option value="Miercoles">Miercoles</option>
+              <option value="Jueves">Jueves</option>
+              <option value="Viernes">Viernes</option>
+              <option value="Sabado">Sabado</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="med-hini">Inicio - Fin</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="med-hini" value="08:00" style="width:78px;">
+              <input type="text" id="med-hfin" value="12:00" style="width:78px;">
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Registrar médico</button>
+      </form>
+    </section>
 
-  <section class="card reveal">
-    <div class="card-head">
-      <h2>Médicos y Supervisión</h2>
-      <span class="card-count">HU-16</span>
-    </div>
-    <p class="empty-state">Sección lista para enlazar el registro de médicos, especialidades y supervisión.</p>
-  </section>
+    <section class="card">
+      <div class="card-head">
+        <h2>Planta Médica y Supervisión</h2>
+        <span class="card-count" id="adm-med-count">0 médicos</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Médico</th>
+              <th>Especialidades</th>
+              <th>Horarios</th>
+              <th>Supervisor</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="adm-tabla-med"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
 </div>
+
+<script src="{{ url_for('static', filename='admin_app.js') }}"></script>
 {% endblock %}
