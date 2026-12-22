@@ -38,7 +38,7 @@
       <tr>
         <td><strong>${t.nombre}</strong></td>
         <td class="num">
-          <input type="number" id="tc-costo-${t.id_tipo_consulta}" value="${Number(t.costo_base)}" min="1" step="1000" style="width:120px; text-align:right;">
+          <input type="number" id="tc-costo-${t.id_tipo_consulta}" value="${Number(t.costo_base)}" min="0.01" step="any" style="width:120px; text-align:right;">
         </td>
         <td>
           <button class="btn btn-primary btn-sm" onclick="window.admGuardarTarifa(${t.id_tipo_consulta})">Guardar</button>
