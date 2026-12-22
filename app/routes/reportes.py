@@ -31,7 +31,7 @@ def panel_direccion():
             """
             SELECT
                 COUNT(*) AS total_citas,
-                COUNT(*) FILTER (WHERE LOWER(estado) = 'atendida') AS atendidas,
+                COUNT(*) FILTER (WHERE LOWER(estado) = 'finalizada') AS atendidas,
                 COUNT(*) FILTER (WHERE LOWER(estado) = 'cancelada') AS canceladas
             FROM cita_medica;
             """
@@ -334,6 +334,9 @@ def reporte_estadisticas():
     conn = get_connection()
     cur = conn.cursor()
     try:
+        # Ocupación = horas con citas atendidas / horas disponibles en el rango.
+        # Cada franja de horario_medico se cuenta una vez por cada fecha del rango
+        # cuyo día de la semana coincide con h.dia.
         cur.execute(
             """
             SELECT
@@ -341,33 +344,45 @@ def reporte_estadisticas():
                 m.nombres || ' ' || m.apellidos AS nombre_medico,
                 m.estado,
                 COALESCE(h.horas_disponibles, 0) AS horas_disponibles,
+                COALESCE(c.horas_atendidas, 0) AS horas_atendidas,
                 COALESCE(c.citas_atendidas, 0) AS citas_atendidas,
                 COALESCE(c.total_citas, 0) AS total_citas,
                 CASE
                     WHEN COALESCE(h.horas_disponibles, 0) > 0 THEN
-                        ROUND((COALESCE(c.citas_atendidas, 0) * 100.0) / h.horas_disponibles, 2)
+                        ROUND((COALESCE(c.horas_atendidas, 0) * 100.0) / h.horas_disponibles, 2)
                     ELSE 0
                 END AS pct_ocupacion
             FROM medico m
             LEFT JOIN (
                 SELECT
-                    id_medico,
-                    ROUND(SUM(EXTRACT(EPOCH FROM (hora_fin - hora_inicio)) / 3600.0), 2) AS horas_disponibles
-                FROM horario_medico
-                GROUP BY id_medico
+                    hm.id_medico,
+                    ROUND(SUM(EXTRACT(EPOCH FROM (hm.hora_fin - hm.hora_inicio)) / 3600.0), 2) AS horas_disponibles
+                FROM horario_medico hm
+                JOIN generate_series(%s::date, %s::date, INTERVAL '1 day') AS d(fecha)
+                  ON EXTRACT(ISODOW FROM d.fecha) = CASE hm.dia
+                        WHEN 'Lunes' THEN 1
+                        WHEN 'Martes' THEN 2
+                        WHEN 'Miercoles' THEN 3
+                        WHEN 'Jueves' THEN 4
+                        WHEN 'Viernes' THEN 5
+                        WHEN 'Sabado' THEN 6
+                        WHEN 'Domingo' THEN 7
+                    END
+                GROUP BY hm.id_medico
             ) h ON m.id_medico = h.id_medico
             LEFT JOIN (
                 SELECT
                     id_medico,
                     COUNT(*) AS total_citas,
-                    COUNT(*) FILTER (WHERE LOWER(estado) IN ('atendida', 'en curso')) AS citas_atendidas
+                    COUNT(*) FILTER (WHERE LOWER(estado) IN ('finalizada', 'en curso')) AS citas_atendidas,
+                    ROUND(COALESCE(SUM(duracion_min) FILTER (WHERE LOWER(estado) IN ('finalizada', 'en curso')), 0) / 60.0, 2) AS horas_atendidas
                 FROM cita_medica
                 WHERE fecha_hora_prog::date BETWEEN %s AND %s
                 GROUP BY id_medico
             ) c ON m.id_medico = c.id_medico
             ORDER BY pct_ocupacion DESC, m.apellidos;
             """,
-            (fecha_inicio, fecha_fin),
+            (fecha_inicio, fecha_fin, fecha_inicio, fecha_fin),
         )
         ocupacion_medicos = cur.fetchall()
 
@@ -392,8 +407,8 @@ def reporte_estadisticas():
             """
             SELECT
                 COUNT(*) AS total_citas,
-                COUNT(*) FILTER (WHERE LOWER(estado) = 'atendida') AS atendidas,
-                COUNT(*) FILTER (WHERE LOWER(estado) = 'programada') AS programadas,
+                COUNT(*) FILTER (WHERE LOWER(estado) = 'finalizada') AS atendidas,
+                COUNT(*) FILTER (WHERE LOWER(estado) = 'agendada') AS programadas,
                 COUNT(*) FILTER (WHERE LOWER(estado) = 'cancelada') AS canceladas,
                 COALESCE(
                     ROUND(
