@@ -15,5 +15,8 @@ Proyecto final del curso de Bases de Datos (Universidad del Valle - Sede Tuluá,
 
 ## Estructura
 - `docs/`: historias de usuario, diagrama MER (notación Chen) y documento de entrega.
-- `sql/`: scripts DDL y DML (segunda entrega).
-- `app/`: aplicación web en Flask (segunda entrega).
+- `sql/`: scripts DDL (`ddl.sql`) y datos de prueba (`insert.sql`).
+- `app/`: aplicación web en Flask con SQL directo mediante `psycopg2`.
+
+## Demo en video
+- [Video demostrativo del sistema (Google Drive)](https://drive.google.com/file/d/1lWpn43Ph9i4sxyQ_0ECrHLHxP2p_qmuC/view?usp=sharing)
