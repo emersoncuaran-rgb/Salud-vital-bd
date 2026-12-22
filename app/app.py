@@ -1,20 +1,18 @@
-import os
 from flask import Flask, render_template, request, redirect, url_for, session, flash
-from dotenv import load_dotenv
+from backend.config import Config
+from backend.auth import iniciar_sesion, cerrar_sesion, role_required
+from backend.db import query_all
 from routes.reportes import reportes_bp
-
-
 from backend.blueprints.catalogos import catalogos_bp
 from backend.blueprints.citas import citas_bp
 from backend.blueprints.facturacion import facturacion_bp
-
-
-load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
+from backend.blueprints.pacientes import pacientes_bp
+from backend.blueprints.medicos import medicos_bp
 
 app = Flask(__name__)
-app.secret_key = os.getenv("FLASK_SECRET_KEY", "salud_vital_clave_local")
+app.secret_key = Config.SECRET_KEY
 
-# Perfiles de acceso definidos en la capa de aplicacion (HU-23)
+# Perfiles de acceso en la capa de aplicacion (HU-23; sin tabla USUARIO en el MER)
 CUENTAS_DEMO = {
     "recepcion": {"clave": "1234", "rol": "recepcionista", "nombre": "Recepción"},
     "admin": {"clave": "1234", "rol": "administrador", "nombre": "Administrador"},
@@ -25,6 +23,9 @@ app.register_blueprint(reportes_bp)
 app.register_blueprint(catalogos_bp)
 app.register_blueprint(citas_bp)
 app.register_blueprint(facturacion_bp)
+app.register_blueprint(pacientes_bp)
+app.register_blueprint(medicos_bp)
+
 
 @app.route("/")
 def inicio_por_rol():
@@ -46,9 +47,7 @@ def login():
         cuenta = CUENTAS_DEMO.get(usuario)
 
         if cuenta and cuenta["clave"] == clave:
-            session["usuario"] = usuario
-            session["rol"] = cuenta["rol"]
-            session["nombre_perfil"] = cuenta["nombre"]
+            iniciar_sesion(usuario, cuenta["rol"], cuenta["nombre"])
             flash(f"Sesión iniciada como {cuenta['nombre']}.", "ok")
             return redirect(url_for("inicio_por_rol"))
 
@@ -59,29 +58,34 @@ def login():
 
 @app.route("/logout")
 def logout():
-    session.clear()
+    cerrar_sesion()
     flash("Sesión cerrada correctamente.", "ok")
     return redirect(url_for("login"))
 
 
 @app.route("/recepcion")
+@role_required("recepcionista")
 def panel_recepcion():
-    if not session.get("rol"):
-        return redirect(url_for("login"))
-    if session.get("rol") != "recepcionista":
-        flash("Acceso restringido al perfil de Recepción.", "error")
-        return redirect(url_for("inicio_por_rol"))
-    return render_template("recepcion/panel.html")
+    especialidades = query_all("SELECT id_especialidad, nombre FROM especialidad WHERE estado = 'Activo' ORDER BY nombre;")
+    tipos_consulta = query_all("SELECT id_tipo_consulta, nombre, costo_base FROM tipo_consulta WHERE estado = 'Activo' ORDER BY id_tipo_consulta;")
+    aseguradoras = query_all("SELECT id_aseguradora, nombre FROM aseguradora WHERE estado = 'Activo' ORDER BY nombre;")
+    convenios = query_all("SELECT id_convenio, empresa, pct_descuento FROM convenio WHERE estado = 'Activo' ORDER BY empresa;")
+    servicios = query_all("SELECT id_servicio, nombre, costo_unitario FROM servicio_adicional WHERE estado = 'Activo' ORDER BY nombre;")
+    return render_template(
+        "recepcion/panel.html",
+        especialidades=especialidades,
+        tipos_consulta=tipos_consulta,
+        aseguradoras=aseguradoras,
+        convenios=convenios,
+        servicios=servicios,
+    )
 
 
 @app.route("/admin")
+@role_required("administrador")
 def panel_admin():
-    if not session.get("rol"):
-        return redirect(url_for("login"))
-    if session.get("rol") != "administrador":
-        flash("Acceso restringido al perfil de Administración.", "error")
-        return redirect(url_for("inicio_por_rol"))
-    return render_template("admin/panel.html")
+    especialidades = query_all("SELECT id_especialidad, nombre, estado FROM especialidad ORDER BY nombre;")
+    return render_template("admin/panel.html", especialidades=especialidades)
 
 
 if __name__ == "__main__":

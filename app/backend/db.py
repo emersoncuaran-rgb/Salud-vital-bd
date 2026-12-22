@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from backend.config import Config
@@ -12,6 +13,21 @@ def get_connection():
         password=Config.DB_PASSWORD,
         cursor_factory=RealDictCursor,
     )
+
+
+@contextmanager
+def transaction():
+    conn = get_connection()
+    cur = conn.cursor()
+    try:
+        yield cur
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+        conn.close()
 
 
 def query_all(sql, params=None):

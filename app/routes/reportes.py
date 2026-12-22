@@ -1,25 +1,14 @@
 from datetime import date
-from flask import Blueprint, render_template, request, session, redirect, url_for, flash
-from db import get_connection
+from flask import Blueprint, render_template, request
+from backend.auth import role_required
+from backend.db import get_connection
 
 reportes_bp = Blueprint("reportes", __name__, url_prefix="/reportes")
 
 
-def _requiere_direccion():
-    rol = session.get("rol")
-    if not rol:
-        return redirect(url_for("login"))
-    if rol != "direccion":
-        flash("Acceso restringido al perfil de Dirección.", "error")
-        return redirect(url_for("inicio_por_rol"))
-    return None
-
-
 @reportes_bp.route("/")
+@role_required("direccion")
 def panel_direccion():
-    bloqueo = _requiere_direccion()
-    if bloqueo:
-        return bloqueo
 
     conn = get_connection()
     cur = conn.cursor()
@@ -64,10 +53,8 @@ def panel_direccion():
 
 
 @reportes_bp.route("/servicios")
+@role_required("direccion")
 def reporte_servicios():
-    bloqueo = _requiere_direccion()
-    if bloqueo:
-        return bloqueo
 
     estado = request.args.get("estado", "todos").strip().lower()
 
@@ -155,10 +142,8 @@ def reporte_servicios():
 
 
 @reportes_bp.route("/citas-paciente")
+@role_required("direccion")
 def reporte_citas_paciente():
-    bloqueo = _requiere_direccion()
-    if bloqueo:
-        return bloqueo
 
     busqueda = request.args.get("q", "").strip()
     estado = request.args.get("estado", "todos").strip()
@@ -244,10 +229,8 @@ def reporte_citas_paciente():
 
 
 @reportes_bp.route("/ingresos-mensuales")
+@role_required("direccion")
 def reporte_ingresos_mensuales():
-    bloqueo = _requiere_direccion()
-    if bloqueo:
-        return bloqueo
 
     anio = request.args.get("anio", "2026").strip()
     mes = request.args.get("mes", "12").strip()
@@ -323,12 +306,9 @@ def reporte_ingresos_mensuales():
 
 
 @reportes_bp.route("/estadisticas")
+@role_required("direccion")
 def reporte_estadisticas():
-    bloqueo = _requiere_direccion()
-    if bloqueo:
-        return bloqueo
-
-    fecha_inicio = request.args.get("fecha_inicio", "2026-12-01").strip()
+    fecha_inicio = request.args.get("fecha_inicio", "2026-11-01").strip()
     fecha_fin = request.args.get("fecha_fin", "2026-12-31").strip()
 
     conn = get_connection()
