@@ -17,9 +17,9 @@
       <input type="text" id="q" name="q" value="{{ busqueda }}" placeholder="Buscar por documento o nombre del paciente...">
       <select id="estado" name="estado">
         <option value="todos" {% if estado == 'todos' %}selected{% endif %}>Todos los estados</option>
-        <option value="Programada" {% if estado == 'Programada' %}selected{% endif %}>Programada</option>
+        <option value="Agendada" {% if estado == 'Agendada' %}selected{% endif %}>Agendada</option>
         <option value="En curso" {% if estado == 'En curso' %}selected{% endif %}>En curso</option>
-        <option value="Atendida" {% if estado == 'Atendida' %}selected{% endif %}>Atendida</option>
+        <option value="Finalizada" {% if estado == 'Finalizada' %}selected{% endif %}>Finalizada</option>
         <option value="Cancelada" {% if estado == 'Cancelada' %}selected{% endif %}>Cancelada</option>
       </select>
       <button type="submit" class="btn btn-primary" style="border-radius:0;">Filtrar</button>
@@ -51,7 +51,7 @@
         {% for c in citas %}
           {% set st = c.estado.lower() %}
           <article class="v3-entry reveal">
-            <span class="v3-node {% if st == 'atendida' %}atendida{% elif st == 'cancelada' %}cancelada{% elif st == 'en curso' %}encurso{% endif %}"></span>
+            <span class="v3-node {% if st == 'finalizada' %}atendida{% elif st == 'cancelada' %}cancelada{% elif st == 'en curso' %}encurso{% endif %}"></span>
             <div>
               <div class="v3-date">{{ c.fecha_hora_prog.strftime('%d %b %Y') }}</div>
               <small style="color:var(--muted);">{{ c.fecha_hora_prog.strftime('%H:%M') }} · {% if c.sin_cita_previa %}Sin cita previa{% else %}Con reserva{% endif %}</small>
@@ -66,7 +66,7 @@
               <small style="color:var(--muted);">{{ c.motivo_cancelacion or (c.hora_llegada.strftime('Llegada %H:%M') if c.hora_llegada else 'Sin novedad') }}</small>
             </div>
             <div>
-              {% if st == 'atendida' %}
+              {% if st == 'finalizada' %}
                 <span class="badge badge-ok">{{ c.estado }}</span>
               {% elif st == 'cancelada' %}
                 <span class="badge badge-err">{{ c.estado }}</span>
